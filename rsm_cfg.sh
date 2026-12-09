@@ -79,7 +79,7 @@ CLS_ENV_FILE="${CLS_ENV_FILE:-${HOME:-}/.config/cls/cls.env}"
 if [ -r "${CLS_ENV_FILE}" ]; then set -a; source "${CLS_ENV_FILE}"; set +a; fi
 
 # raiz dos dados e logs do monrad
-RSM_PATH="${RSM_PATH:-/home/${USER}/Public/mrad}"
+RSM_PATH="${RSM_PATH:-/home/${USER}/Public/cls.mrad}"
 
 RSM_DATA="${RSM_PATH}/data"
 RSM_LOGS="${RSM_PATH}/logs"
@@ -92,13 +92,13 @@ RSM_TMP="${RSM_DATA}/temp"
 # vol_raw_observations, gravada SÓ pelo 21.mvol; o monrad apenas lê).  O
 # padrão é o mesmo VOL_DBASE_FILE do vol_cfg.sh.  Ordem: RSM_DBASE_FILE >
 # CLS_DBASE_FILE (cls.env, raiz CLS_ROOT) > padrão
-RSM_DBASE_FILE="${RSM_DBASE_FILE:-${CLS_DBASE_FILE:-/home/${USER}/Public/mvol/data/dbase/catalog.db}}"
+RSM_DBASE_FILE="${RSM_DBASE_FILE:-${CLS_DBASE_FILE:-/home/${USER}/Public/cls.mvol/data/dbase/catalog.db}}"
 
 # heartbeat do vol_sync.sh do 21.mvol (o VOL_SYNC_OK_FILE do vol_cfg.sh), só
 # lido: com ele o monrad distingue "mvol parado" de "radares mudos".  Vem do
 # VOL_PATH do mvol (cls.env ou ambiente; o cls.test o exporta), como o padrão
 # do vol_cfg.sh.  Ausente ou ilegível: a fonte é julgada só pelo banco
-RSM_MVOL_SYNC_OK_FILE="${RSM_MVOL_SYNC_OK_FILE:-${VOL_PATH:-/home/${USER}/Public/mvol}/data/state/vol_sync.ok}"
+RSM_MVOL_SYNC_OK_FILE="${RSM_MVOL_SYNC_OK_FILE:-${VOL_PATH:-/home/${USER}/Public/cls.mvol}/data/state/vol_sync.ok}"
 
 # JSON de status (saída do rsmStatus.py; entrada do rsmPNG.py)
 RSM_STATUS_JSON="${RSM_TMP}/rsm_temp.json"
