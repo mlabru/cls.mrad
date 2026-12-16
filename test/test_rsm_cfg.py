@@ -8,6 +8,10 @@ testes do rsm_cfg.sh: padrões de produção, override pelo ambiente, trava
 CLS_ENV=test e o setup (rsm_setup do rsm_common.sh: mkdir + cd em
 RSM_PATH, PYTHONPATH em apps/)
 
+2026.dez  mlabru  padrões com os nomes novos (cls.mrad, cls.mvol), como no
+                  rsm_cfg.sh; _source remove as CLS_* da instalação (exceto
+                  CT_CLS_DA_SUITE): CLS_DBASE_FILE do cls.env exportado vazava
+                  para RSM_DBASE_FILE
 2026.nov  mlabru  RSM_MVOL_SYNC_OK_FILE (pelo VOL_PATH) e a trava sobre ele
 2026.out  mlabru  RSM_VENV (padrão ~/.venv); RSM_PATH padrão ~/Public/mrad
 2026.out  mlabru  banco como única fonte: sem RSM_REMOTE_* (nem servidor nem
@@ -38,15 +42,22 @@ CT_VARS = ("RSM_PATH", "RSM_DBASE_FILE")
 
 pytestmark = pytest.mark.skipif(shutil.which("bash") is None, reason="bash indisponível")
 
+# CLS_* que a suíte controla (conftest.py); as outras são removidas em _source
+CT_CLS_DA_SUITE = ("CLS_LIB", "CLS_PYLIB", "CLS_ENV_FILE")
+
 # -------------------------------------------------------------------------------------
 def _source(fdct_env: dict, fb_setup: bool = False,
             fs_body: str | None = None) -> subprocess.CompletedProcess:
     """
     carrega o rsm_cfg.sh (mais rsm_common.sh + rsm_setup, se fb_setup) e
-    imprime CT_VARS, com o ambiente limpo de RSM_*/MET_* herdados mais fdct_env
+    imprime CT_VARS, com o ambiente limpo de RSM_*/MET_*/VOL_* e das CLS_* da
+    instalação herdados mais fdct_env.  Das CLS_* só ficam as que o conftest
+    controla (CT_CLS_DA_SUITE): as demais vêm do cls.env de quem roda a suíte
+    (CLS_DBASE_FILE, CLS_ENV...) e mudariam os padrões testados
     """
     ldct_env = {ls: lv for ls, lv in os.environ.items()
-                if not ls.startswith(("RSM_", "MET_", "VOL_"))}
+                if not ls.startswith(("RSM_", "MET_", "VOL_"))
+                and (not ls.startswith("CLS_") or ls in CT_CLS_DA_SUITE)}
     ldct_env.update(fdct_env)
 
     ls_cmd = f'source "{MPTH_ROOT}/rsm_cfg.sh"; '
@@ -80,8 +91,8 @@ def test_padroes_de_producao():
 
     assert 0 == lproc.returncode, lproc.stderr
     # o banco padrão é o do 21.mvol (VOL_DBASE_FILE do vol_cfg.sh)
-    assert ["/home/fulano/Public/mrad",
-            "/home/fulano/Public/mvol/data/dbase/catalog.db"] == lproc.stdout.splitlines()
+    assert ["/home/fulano/Public/cls.mrad",
+            "/home/fulano/Public/cls.mvol/data/dbase/catalog.db"] == lproc.stdout.splitlines()
 
 def test_venv_padrao_e_o_do_oflow_e_nowcast():
     # o mesmo ~/.venv do OFL_VENV (25.oflow) e do NWC_VENV (27.nowcast)
@@ -107,7 +118,7 @@ def test_override_pelo_ambiente(tmp_path):
 def test_heartbeat_do_mvol_padrao_e_pelo_vol_path(tmp_path):
     # padrão: o VOL_SYNC_OK_FILE do vol_cfg.sh (VOL_PATH padrão do mvol)
     lproc = _source({"USER": "fulano"}, fs_body='echo "$RSM_MVOL_SYNC_OK_FILE"')
-    assert "/home/fulano/Public/mvol/data/state/vol_sync.ok" == lproc.stdout.strip()
+    assert "/home/fulano/Public/cls.mvol/data/state/vol_sync.ok" == lproc.stdout.strip()
 
     # o VOL_PATH do ambiente (cls.env ou cls.test) desloca o heartbeat junto
     lproc = _source(_tst_env(tmp_path), fs_body='echo "$RSM_MVOL_SYNC_OK_FILE"')
